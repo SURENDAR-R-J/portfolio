@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SURENDAR .R — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Caveat:wght@500;600&family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --red: #dc2626;
+      --red-bright: #ef4444;
+      --red-dim: rgba(220, 38, 38, 0.28);
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --border: rgba(255, 255, 255, 0.12);
+      --glass: rgba(8, 8, 8, 0.45);
+      --font-display: 'Anton', 'Bebas Neue', sans-serif;
+      --font-condensed: 'Bebas Neue', sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-script: 'Caveat', cursive;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      background: var(--bg);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed continuous scroll-driven canvas */
+    #scroll-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle edge vignette for text legibility without hiding the animation */
+    .canvas-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.58) 78%, rgba(0, 0, 0, 0.82) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.12) 35%, rgba(0, 0, 0, 0.45) 100%);
+    }
+
+    /* Scroll progress hairline */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--red-bright);
+      z-index: 50;
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 48px);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= SECTION 1: HERO ================= */
+    .hero {
+      min-height: 115vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 0 64px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .topbar-left span {
+      display: block;
+      line-height: 1.5;
+    }
+
+    .topbar-left span:first-child {
+      color: var(--red-bright);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .sparkle {
+      color: var(--red-bright);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .hero-wordmark-wrap {
+      position: relative;
+      margin-top: 8px;
+      text-align: center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-wordmark {
+      font-family: var(--font-display);
+      font-size: clamp(72px, 17vw, 230px);
+      line-height: 0.86;
+      letter-spacing: 0.02em;
+      color: rgba(210, 28, 28, 0.72);
+      mix-blend-mode: screen;
+      text-transform: uppercase;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 32px;
+      margin-top: auto;
+      padding-top: 40px;
+    }
+
+    .hero-intro {
+      max-width: 340px;
+    }
+
+    .hero-script {
+      font-family: var(--font-script);
+      font-size: clamp(26px, 3vw, 36px);
+      color: var(--text);
+      margin-bottom: -4px;
+    }
+
+    .hero-name {
+      font-family: var(--font-script);
+      font-weight: 600;
+      font-size: clamp(46px, 6.2vw, 78px);
+      line-height: 0.96;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .hero-role {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .hero-bio {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #d4d4d4;
+      margin-bottom: 22px;
+    }
+
+    .badge-worldwide {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .badge-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid var(--red-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-bright);
+      font-size: 10px;
+    }
+
+    .hero-spacer {
+      min-width: 180px;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 32px;
+    }
+
+    .hero-tagline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 230px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e5e5e5;
+    }
+
+    .hero-tagline-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--red-bright);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      justify-content: flex-end;
+    }
+
+    .stat-num {
+      font-family: var(--font-condensed);
+      font-size: 42px;
+      line-height: 1;
+      color: var(--red-bright);
+      min-width: 58px;
+      text-align: right;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.4;
+      width: 92px;
+    }
+
+    /* ================= SECTION 2: SELECTED PROJECTS ================= */
+    .projects-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 96px 0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+
+    .section-title {
+      font-family: var(--font-condensed);
+      font-size: clamp(28px, 3.6vw, 40px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .view-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    .view-all:hover {
+      color: var(--red-bright);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .project-card {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .project-preview {
+      height: 190px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .project-preview.devops-dark {
+      background: linear-gradient(135deg, rgba(15, 15, 15, 0.86), rgba(45, 10, 10, 0.72));
+    }
+
+    .project-preview.devops-crimson {
+      background: linear-gradient(135deg, rgba(28, 10, 12, 0.88), rgba(75, 14, 18, 0.72));
+    }
+
+    .project-preview.devops-slate {
+      background: linear-gradient(135deg, rgba(18, 18, 22, 0.88), rgba(32, 12, 14, 0.78));
+    }
+
+    .preview-tag {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+
+    .preview-heading {
+      font-family: var(--font-condensed);
+      font-size: 28px;
+      line-height: 1.02;
+      letter-spacing: 0.04em;
+    }
+
+    .project-preview.woodcraft .preview-heading {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+    }
+
+    .project-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .project-num {
+      font-family: var(--font-condensed);
+      font-size: 28px;
+      color: var(--red-bright);
+      line-height: 1;
+    }
+
+    .project-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .project-type {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .project-arrow {
+      color: var(--muted);
+      font-size: 16px;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .project-card:hover .project-arrow {
+      transform: translateX(4px);
+      color: var(--red-bright);
+    }
+
+    /* ================= SECTION 3: EDUCATION, WORK PROCESS, QUOTE ================= */
+    .details-section {
+      min-height: 105vh;
+      display: flex;
+      align-items: center;
+      padding: 96px 0;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 0.85fr;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 6, 6, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .details-col {
+      padding: 40px 32px;
+    }
+
+    .details-col + .details-col {
+      border-left: 1px solid var(--border);
+    }
+
+    .col-heading {
+      font-family: var(--font-condensed);
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      color: #ffffff;
+    }
+
+    .sub-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      margin-bottom: 16px;
+    }
+
+    .edu-item {
+      margin-bottom: 20px;
+    }
+
+    .edu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .edu-degree {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .edu-year {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--red-bright);
+      white-space: nowrap;
+    }
+
+    .edu-school {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .skills-wrap {
+      margin-top: 28px;
+    }
+
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-pill {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e5e5e5;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.03);
+      transition: border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .skill-pill:hover {
+      border-color: var(--red-bright);
+      color: #ffffff;
+    }
+
+    /* Work Process */
+    .process-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+    }
+
+    .process-item {
+      display: grid;
+      grid-template-columns: 28px 36px 1fr;
+      align-items: start;
+      gap: 14px;
+    }
+
+    .process-num {
+      font-family: var(--font-condensed);
+      font-size: 20px;
+      color: var(--red-bright);
+      line-height: 36px;
+    }
+
+    .process-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-bright);
+      background: rgba(220, 38, 38, 0.08);
+      font-size: 14px;
+    }
+
+    .process-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      margin-bottom: 3px;
+    }
+
+    .process-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d4d4d4;
+    }
+
+    /* Quote Column */
+    .quote-col {
+      background: linear-gradient(160deg, rgba(135, 16, 16, 0.58) 0%, rgba(45, 6, 6, 0.65) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .quote-mark {
+      font-family: Georgia, serif;
+      font-size: 56px;
+      line-height: 0.8;
+      color: var(--red-bright);
+      margin-bottom: 18px;
+    }
+
+    .quote-text {
+      font-size: 18px;
+      line-height: 1.5;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .quote-sign {
+      font-family: var(--font-script);
+      font-size: 32px;
+      color: #ffffff;
+    }
+
+    .quote-footer {
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.6;
+      color: #f5f5f5;
+    }
+
+    /* ================= SECTION 4: CONTACT / FOOTER ================= */
+    .contact-section {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      padding: 96px 0 72px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      background: rgba(6, 6, 6, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: clamp(28px, 5vw, 56px);
+      border-radius: 4px;
+    }
+
+    .contact-heading {
+      font-family: var(--font-condensed);
+      font-size: clamp(40px, 5vw, 60px);
+      line-height: 0.95;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .contact-copy {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #d4d4d4;
+      max-width: 440px;
+      margin-bottom: 14px;
+    }
+
+    .focus-areas {
+      margin: 22px 0 26px;
+    }
+
+    .focus-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .focus-list li {
+      font-size: 13px;
+      color: #e5e5e5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .focus-list li::before {
+      content: '✦';
+      color: var(--red-bright);
+      font-size: 11px;
+    }
+
+    .contact-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      text-decoration: none;
+    }
+
+    .contact-cta-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--red-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .contact-cta:hover .contact-cta-circle {
+      background: var(--red-bright);
+      color: #ffffff;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: #f5f5f5;
+      font-size: 14px;
+      transition: color 0.25s ease;
+    }
+
+    .contact-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .contact-row:hover {
+      color: var(--red-bright);
+    }
+
+    .contact-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-bright);
+      flex-shrink: 0;
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 980px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .hero-spacer {
+        display: none;
+      }
+      .hero-right {
+        align-items: flex-start;
+      }
+      .stat-item {
+        justify-content: flex-start;
+      }
+      .stat-num {
+        text-align: left;
+      }
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+      .details-col + .details-col {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scroll-canvas"></canvas>
+  <div class="canvas-scrim"></div>
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <main>
+    <!-- SECTION 1: HERO -->
+    <section class="hero">
+      <div class="container">
+        <header class="topbar reveal">
+          <div class="topbar-left">
+            <span>DevOps Engineer</span>
+            <span>Gen AI Engineer</span>
+          </div>
+          <div class="topbar-right">
+            <span>Open To Internships</span>
+            <span class="sparkle">✦</span>
+          </div>
+        </header>
+
+        <div class="hero-wordmark-wrap reveal">
+          <h1 class="hero-wordmark">PORTFOLIO</h1>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-intro reveal">
+            <div class="hero-script">Hello, I'm</div>
+            <h2 class="hero-name">SURENDAR .R</h2>
+            <div class="hero-role">DevOps Engineer &amp;<br />Gen AI Engineer</div>
+            <p class="hero-bio">
+              I'm an aspiring <strong>DevOps &amp; Generative AI Engineer</strong> passionate about building scalable, automated, and intelligent solutions. I work with cloud technologies, CI/CD pipelines, infrastructure automation, and AI-driven applications. I enjoy exploring emerging technologies and turning innovative ideas into practical solutions.
+            </p>
+          </div>
+
+          <div class="hero-spacer"></div>
+
+          <div class="hero-right reveal">
+            <div class="hero-tagline">
+              <div class="hero-tagline-icon">✦</div>
+              <span>Turning ideas into powerful digital experiences.</span>
+            </div>
+
+            <div class="stats-list">
+              <div class="stat-item">
+                <span class="stat-num">5+</span>
+                <span class="stat-label">Projects<br />Completed</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">6+</span>
+                <span class="stat-label">Hackathons</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SELECTED PROJECTS -->
+    <section class="projects-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">Selected Projects</h2>
+          <a href="#contact" class="view-all">
+            <span>View All Projects</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project-card reveal">
+            <div class="project-preview devops-dark">
+              <span class="preview-tag">Kubernetes • GitOps</span>
+              <div class="preview-heading">ENTERPRISE<br />KUBERNETES<br />CI/CD + GITOPS</div>
+              <span class="preview-tag">Automated Delivery</span>
+            </div>
+            <div class="project-meta">
+              <div class="project-info">
+                <span class="project-num">01</span>
+                <div>
+                  <div class="project-name">Enterprise Kubernetes CI/CD + GitOps Platform</div>
+                  <div class="project-type">Platform Engineering</div>
+                </div>
+              </div>
+              <span class="project-arrow">→</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-preview devops-crimson">
+              <span class="preview-tag">DevSecOps • SBOM</span>
+              <div class="preview-heading">COMPLETE<br />DEVSECOPS +<br />SUPPLY CHAIN</div>
+              <span class="preview-tag">Zero-Trust Pipeline</span>
+            </div>
+            <div class="project-meta">
+              <div class="project-info">
+                <span class="project-num">02</span>
+                <div>
+                  <div class="project-name">Complete DevSecOps + Supply Chain Security</div>
+                  <div class="project-type">Security Automation</div>
+                </div>
+              </div>
+              <span class="project-arrow">→</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-preview devops-slate">
+              <span class="preview-tag">AWS • Multi-Region</span>
+              <div class="preview-heading">MULTI-REGION<br />AWS DISASTER<br />RECOVERY</div>
+              <span class="preview-tag">High Availability</span>
+            </div>
+            <div class="project-meta">
+              <div class="project-info">
+                <span class="project-num">03</span>
+                <div>
+                  <div class="project-name">Multi-Region AWS Disaster Recovery</div>
+                  <div class="project-type">Cloud Resilience</div>
+                </div>
+              </div>
+              <span class="project-arrow">→</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-preview devops-crimson">
+              <span class="preview-tag">Metrics • Traces • Logs</span>
+              <div class="preview-heading">OBSERVABILITY &amp;<br />CENTRALIZED<br />LOGGING</div>
+              <span class="preview-tag">Full-Stack Telemetry</span>
+            </div>
+            <div class="project-meta">
+              <div class="project-info">
+                <span class="project-num">04</span>
+                <div>
+                  <div class="project-name">Observability &amp; Centralized Logging</div>
+                  <div class="project-type">Monitoring &amp; SRE</div>
+                </div>
+              </div>
+              <span class="project-arrow">→</span>
+            </div>
+          </article>
+
+          <article class="project-card reveal">
+            <div class="project-preview devops-dark">
+              <span class="preview-tag">Service Mesh • Canary</span>
+              <div class="preview-heading">KUBERNETES<br />SERVICE MESH +<br />DELIVERY</div>
+              <span class="preview-tag">Progressive Rollouts</span>
+            </div>
+            <div class="project-meta">
+              <div class="project-info">
+                <span class="project-num">05</span>
+                <div>
+                  <div class="project-name">Kubernetes Service Mesh + Progressive Delivery</div>
+                  <div class="project-type">Traffic &amp; Rollouts</div>
+                </div>
+              </div>
+              <span class="project-arrow">→</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EDUCATION & SKILLS, WORK PROCESS, QUOTE -->
+    <section class="details-section">
+      <div class="container">
+        <div class="details-grid reveal">
+          <div class="details-col">
+            <h2 class="col-heading">Education &amp; Skills</h2>
+
+            <div class="sub-label">Education</div>
+            <div class="edu-item">
+              <div class="edu-top">
+                <span class="edu-degree">B.Sc. in Artificial Intelligence and Machine Learning</span>
+                <span class="edu-year">2025 - 2028</span>
+              </div>
+            </div>
+
+            <div class="skills-wrap">
+              <div class="sub-label">Skills</div>
+              <div class="skills-grid">
+                <span class="skill-pill">DevOps</span>
+                <span class="skill-pill">CI/CD</span>
+                <span class="skill-pill">Terraform</span>
+                <span class="skill-pill">Prometheus</span>
+                <span class="skill-pill">Grafana</span>
+                <span class="skill-pill">Docker</span>
+                <span class="skill-pill">Kubernetes</span>
+                <span class="skill-pill">Python</span>
+                <span class="skill-pill">Fundamentals of AI</span>
+                <span class="skill-pill">ML</span>
+                <span class="skill-pill">AIOps</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="details-col">
+            <h2 class="col-heading">Work Process</h2>
+            <div class="process-list">
+              <div class="process-item">
+                <span class="process-num">01</span>
+                <span class="process-icon">⌕</span>
+                <div>
+                  <div class="process-title">Discover</div>
+                  <div class="process-desc">Understanding goals, audience, and project requirements.</div>
+                </div>
+              </div>
+              <div class="process-item">
+                <span class="process-num">02</span>
+                <span class="process-icon">◈</span>
+                <div>
+                  <div class="process-title">Ideate</div>
+                  <div class="process-desc">Planning, wireframing, and creating the right concept.</div>
+                </div>
+              </div>
+              <div class="process-item">
+                <span class="process-num">03</span>
+                <span class="process-icon">✎</span>
+                <div>
+                  <div class="process-title">Design</div>
+                  <div class="process-desc">Crafting visual design with a focus on user experience.</div>
+                </div>
+              </div>
+              <div class="process-item">
+                <span class="process-num">04</span>
+                <span class="process-icon">&lt;/&gt;</span>
+                <div>
+                  <div class="process-title">Develop</div>
+                  <div class="process-desc">Building fast, responsive, and high-performing websites.</div>
+                </div>
+              </div>
+              <div class="process-item">
+                <span class="process-num">05</span>
+                <span class="process-icon">➤</span>
+                <div>
+                  <div class="process-title">Deliver</div>
+                  <div class="process-desc">Testing, optimizing, and launching with perfection.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="details-col quote-col">
+            <div>
+              <div class="quote-mark">“</div>
+              <p class="quote-text">
+                Great technology doesn't just automate processes; it builds intelligent solutions for the future.
+              </p>
+              <div class="quote-sign">— Surendar</div>
+            </div>
+            <div class="quote-footer">
+              Let's Build, Automate &amp; Innovate The Future. <span class="sparkle">✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ABOUT ME & CONTACT -->
+    <section class="contact-section" id="contact">
+      <div class="container">
+        <div class="contact-grid reveal">
+          <div>
+            <h2 class="contact-heading">
+              About Me <span class="sparkle">✦</span>
+            </h2>
+            <p class="contact-copy">
+              I'm an aspiring DevOps &amp; Generative AI Engineer passionate about cloud technologies, automation, and intelligent solutions.
+            </p>
+            <p class="contact-copy">
+              I enjoy building scalable applications, automating workflows, and exploring AI-powered technologies.
+            </p>
+
+            <div class="focus-areas">
+              <div class="sub-label">Focus Areas</div>
+              <ul class="focus-list">
+                <li>DevOps &amp; Cloud Engineering</li>
+                <li>Generative AI &amp; AI Agents</li>
+                <li>CI/CD &amp; Infrastructure Automation</li>
+              </ul>
+            </div>
+
+            <a href="mailto:surendarrajeshkanna@gmail.com" class="contact-cta">
+              <span class="contact-cta-circle">→</span>
+              <span>Let's Connect &amp; Build Something Innovative. ✦</span>
+            </a>
+          </div>
+
+          <div class="contact-list">
+            <a href="mailto:surendarrajeshkanna@gmail.com" class="contact-row">
+              <span class="contact-icon">✉</span>
+              <span>surendarrajeshkanna@gmail.com</span>
+            </a>
+            <a href="https://www.linkedin.com/in/surendar-r-06963837b" target="_blank" rel="noreferrer" class="contact-row">
+              <span class="contact-icon">🌐</span>
+              <span>www.linkedin.com/in/surendar-r-06963837b</span>
+            </a>
+            <a href="tel:+917538896735" class="contact-row">
+              <span class="contact-icon">☎</span>
+              <span>+917538896735</span>
+            </a>
+            <div class="contact-row">
+              <span class="contact-icon">⌖</span>
+              <span>Coimbatore, Tamil Nadu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const FRAME_COUNT = 115;
+      const canvas = document.getElementById('scroll-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const progressBar = document.getElementById('scroll-progress');
+
+      const frames = new Array(FRAME_COUNT);
+      let imgWidth = 1920;
+      let imgHeight = 1080;
+
+      let targetFrame = 0;
+      let currentFrame = 0;
+      let ready = false;
+
+      function frameUrl(index) {
+        const num = String(index + 1).padStart(3, '0');
+        return `frames/ezgif-frame-${num}.jpg`;
+      }
+
+      async function loadFrame(index) {
+        const url = frameUrl(index);
+        if (typeof createImageBitmap === 'function') {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const bitmap = await createImageBitmap(blob);
+          frames[index] = bitmap;
+          if (index === 0) {
+            imgWidth = bitmap.width;
+            imgHeight = bitmap.height;
+          }
+          return;
+        }
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.decoding = 'async';
+          img.onload = () => {
+            frames[index] = img;
+            if (index === 0) {
+              imgWidth = img.naturalWidth;
+              imgHeight = img.naturalHeight;
+            }
+            resolve();
+          };
+          img.onerror = reject;
+          img.src = url;
+        });
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawBlended(indexA, indexB, alpha) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        const scale = Math.max(vw / imgWidth, vh / imgHeight);
+        const dw = imgWidth * scale;
+        const dh = imgHeight * scale;
+        const dx = (vw - dw) * 0.5;
+        const dy = (vh - dh) * 0.5;
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, vw, vh);
+
+        const frameA = frames[indexA];
+        const frameB = frames[indexB];
+
+        if (frameA) {
+          ctx.drawImage(frameA, dx, dy, dw, dh);
+        }
+        if (frameB && indexB !== indexA && alpha > 0.001) {
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(frameB, dx, dy, dw, dh);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function updateScrollTarget() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        targetFrame = progress * (FRAME_COUNT - 1);
+        progressBar.style.width = `${(progress * 100).toFixed(2)}%`;
+      }
+
+      function renderLoop() {
+        if (ready) {
+          // Smooth exponential damping for continuous, jitter-free scrubbing
+          const diff = targetFrame - currentFrame;
+          if (Math.abs(diff) > 0.0005) {
+            currentFrame += diff * 0.14;
+          } else {
+            currentFrame = targetFrame;
+          }
+
+          const clamped = Math.min(FRAME_COUNT - 1, Math.max(0, currentFrame));
+          const indexA = Math.floor(clamped);
+          const indexB = Math.min(indexA + 1, FRAME_COUNT - 1);
+          const alpha = clamped - indexA;
+
+          drawBlended(indexA, indexB, alpha);
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      // Section reveal observer
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+      resizeCanvas();
+      updateScrollTarget();
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        updateScrollTarget();
+      });
+      window.addEventListener('scroll', updateScrollTarget, { passive: true });
+
+      // Load frame 0 immediately so first paint is instant, then load all remaining frames
+      loadFrame(0).then(() => {
+        ready = true;
+        drawBlended(0, 0, 0);
+        return Promise.all(
+          Array.from({ length: FRAME_COUNT - 1 }, (_, i) => loadFrame(i + 1))
+        );
+      }).then(() => {
+        updateScrollTarget();
+      });
+
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>
